@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fazenda VR · Saúde da Vegetação por satélite · Negr@oGIS</title>
+<meta name="description" content="Índices de vegetação Sentinel-2 da Fazenda VR (Várzea da Roça – BA). Elaboração: Negr@oGIS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--navy:#0f2a45;--navy2:#173a5e;--teal:#2bbfa4;--orange:#e8732c;--ink:#1d2733;--mut:#5d6b7a;--line:#dfe5ec;--bg:#f6f8fa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+a{color:var(--navy2)}
+.capa{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.capa:before{content:"";position:absolute;inset:0;background:
+ linear-gradient(90deg,rgba(43,191,164,.08) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(0deg,rgba(43,191,164,.08) 1px,transparent 1px) 0 0/48px 48px}
+.capa .in{position:relative;max-width:1120px;margin:0 auto;padding:56px 24px 48px;display:grid;grid-template-columns:1.25fr .9fr;gap:40px;align-items:center}
+.marca{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+.marca b{color:#fff;font-weight:500}
+.capa h1{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:clamp(34px,5vw,56px);line-height:1.06;margin:14px 0 16px}
+.capa h1 em{font-style:normal;color:var(--teal)}
+.capa p.lead{font-size:clamp(16px,1.8vw,19px);color:#cfdbe6;max-width:560px;margin:0}
+.ficha{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:18px 20px;font-size:14px}
+.ficha div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
+.ficha div:last-child{border:0}
+.ficha span{color:#9fb3c6}.ficha b{font-weight:500;text-align:right}
+nav{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid var(--line)}
+nav .in{max-width:1120px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+nav a{white-space:nowrap;text-decoration:none;color:var(--mut);font-size:14px;padding:13px 10px;border-bottom:2px solid transparent}
+nav a:hover,nav a.on{color:var(--navy);border-color:var(--teal)}
+nav a i{font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--teal);margin-right:5px}
+main{max-width:1120px;margin:0 auto;padding:8px 24px 40px}
+section{padding:44px 0 8px;scroll-margin-top:48px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--orange);letter-spacing:.12em;text-transform:uppercase}
+h2{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:clamp(26px,3.2vw,36px);color:var(--navy);margin:4px 0 12px;line-height:1.15}
+h3{font-size:18px;color:var(--navy);margin:22px 0 6px}
+p{max-width:760px}
+.intro{font-size:19px;max-width:820px;margin:36px 0 0;color:#2c3a48}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.card .t{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.card .v{font-size:16px;margin-top:4px}
+.passos{counter-reset:p;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0}
+.passo{counter-increment:p;background:var(--bg);border-radius:10px;padding:16px 16px 14px;position:relative}
+.passo:before{content:counter(p,decimal-leading-zero);font-family:"IBM Plex Mono",monospace;color:var(--teal);font-size:13px}
+.passo b{display:block;color:var(--navy);margin:2px 0 4px}
+.passo span{font-size:15px;color:#3b4855}
+.idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin:18px 0}
+.idx .card{border-top:4px solid var(--teal)}
+.idx .card h4{margin:0 0 2px;font-size:20px;color:var(--navy)}
+.idx .card .f{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut);margin-bottom:8px}
+.idx .card p{font-size:15px;margin:6px 0 0}
+/* mapa */
+.mapwrap{position:relative;margin:16px 0 8px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#mapa{height:min(72vh,640px);background:#1b2633}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;border:0;background:#fff;padding:8px 12px;cursor:pointer;color:var(--mut);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.op{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.leg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px;min-height:28px}
+.ramp{width:220px;height:12px;border-radius:3px}
+.chip{display:inline-flex;align-items:center;gap:6px}.chip i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.swipe{position:absolute;top:0;bottom:0;width:0;z-index:650;pointer-events:none}
+.swipe .bar{position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.5)}
+.swipe .knob{position:absolute;top:50%;left:-19px;width:38px;height:38px;margin-top:-19px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.45);pointer-events:auto;cursor:ew-resize;display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:16px;touch-action:none;user-select:none}
+.tag{position:absolute;top:10px;z-index:640;background:rgba(15,42,69,.85);color:#fff;font-size:12px;padding:4px 9px;border-radius:4px;pointer-events:none}
+.tag.l{left:10px}.tag.r{right:10px}
+.pix img.leaflet-image-layer{image-rendering:pixelated}
+/* resultados */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .n{font-family:"IBM Plex Mono",monospace;font-size:30px;color:var(--navy);line-height:1.1}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .s{font-size:13px;margin-top:6px;color:#3b4855}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:500}
+td.num{font-family:"IBM Plex Mono",monospace;text-align:right;white-space:nowrap}
+.barra{height:10px;border-radius:2px;background:var(--line);min-width:120px}
+.barra i{display:block;height:100%;border-radius:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.chartbox{border:1px solid var(--line);border-radius:10px;padding:14px}
+.chartbox h3{margin:0 0 4px;font-size:16px}.chartbox p{font-size:13px;color:var(--mut);margin:0 0 8px}
+.cv{position:relative;height:260px}
+.aviso{background:#fff5ec;border-left:4px solid var(--orange);border-radius:6px;padding:12px 16px;font-size:15px;margin:16px 0;max-width:820px}
+.prox{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:16px 0}
+.prox .card{background:var(--navy);color:#fff;border:0}
+.prox .card b{color:var(--teal);display:block;font-size:17px;margin-bottom:4px}
+.prox .card span{color:#cfdbe6;font-size:15px}
+.disc{background:#fff5ec;border:1px solid #f3c9a6;border-left:5px solid var(--orange);border-radius:8px;padding:14px 18px;font-size:15.5px;margin:28px 0 0;max-width:900px;color:#4a3426}
+.disc b.t{display:block;color:#b35a1f;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.bt{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;text-decoration:none;padding:11px 16px;border-radius:8px;font-size:15px}
+.bt.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.bt small{opacity:.75;font-size:12px}
+.lista{font-size:15px;columns:2;column-gap:28px;max-width:900px}.lista li{margin-bottom:4px;break-inside:avoid}
+.clima-st{font-size:13px;color:var(--mut);margin-top:6px}
+.fut{background:var(--bg)!important;color:var(--ink)!important;border:1px dashed #b8c4d1!important}
+.fut b{color:var(--navy)!important}.fut span{color:#3b4855!important}
+.pt-lbl{background:#0f2a45;color:#fff;border:0;border-radius:3px;font:500 11px "IBM Plex Mono",monospace;padding:1px 5px;box-shadow:none}
+.pt-lbl:before{display:none}
+@media(max-width:700px){.lista{columns:1}}
+.cred{border-top:1px solid var(--line);margin-top:36px;padding-top:12px;font-size:14px;color:#3b4855}
+footer{background:var(--navy);color:#9fb3c6;font-size:13px;text-align:center;padding:18px 16px}
+footer b{color:#fff;font-weight:500}
+@media(max-width:600px){#tab th:nth-child(5),#tab td:nth-child(5){display:none}table{font-size:13.5px}th,td{padding:8px 5px}}
+@media(max-width:860px){.capa .in{grid-template-columns:1fr;padding:40px 20px 32px;gap:24px}.duo{grid-template-columns:1fr}main{padding:0 16px 32px}#mapa{height:62vh}.ramp{width:160px}}
+</style>
+</head>
+<body>
+<header class="capa"><div class="in">
+ <div>
+  <div class="marca"><b>Negr@oGIS</b> · Geotecnologias</div>
+  <h1>Fazenda VR: a vegetação vista <em>por satélite</em></h1>
+  <p class="lead">Índices de vegetação calculados com as imagens do satélite europeu Sentinel-2, recortados pelo contorno da fazenda e organizados em mapas, números e gráficos.</p>
+ </div>
+ <div class="ficha" id="ficha"></div>
+</div></header>
+<nav><div class="in">
+ <a href="#s1"><i>01</i>Dados do estudo</a><a href="#s2"><i>02</i>O que o satélite mede</a><a href="#s3"><i>03</i>Como foi feito</a><a href="#s4"><i>04</i>Mapa interativo</a><a href="#s5"><i>05</i>Resultados</a><a href="#s6"><i>06</i>Zonas e amostragem</a><a href="#s7"><i>07</i>Chuva e ET₀</a><a href="#s8"><i>08</i>Downloads</a><a href="#s9"><i>09</i>Limites dos dados</a><a href="#s10"><i>10</i>Próximos passos</a>
+</div></nav>
+<main>
+<div class="disc"><b class="t">⚠ Aviso importante</b>Este material foi produzido por <strong>processamento automatizado de imagens de satélite, com apoio de inteligência artificial</strong>. Ele apresenta apenas dados (índices, classes, estatísticas e uma proposta de malha de amostragem) e <strong>não constitui laudo nem recomendação agronômica</strong>. Toda interpretação e decisão de manejo exige a validação do <strong>Engenheiro Agrônomo e Pedólogo Diógenes Marcelino Barbosa Santos</strong>, responsável técnico pela leitura agronômica da Fazenda VR.</div>
+<p class="intro">A olho nu, quase todo verde parece igual. Uma planta viva, porém, reflete muita luz <strong>infravermelha</strong>, invisível para nós, e o satélite registra essa luz. Comparando as faixas de luz, chega-se a índices que medem, pixel a pixel, o vigor e a umidade da vegetação.</p>
+
+<section id="s1">
+ <div class="kicker">01 · Dados do estudo</div>
+ <h2>As principais informações</h2>
+ <div class="grid" id="cards"></div>
+</section>
+
+<section id="s2">
+ <div class="kicker">02 · O que o satélite mede</div>
+ <h2>Três índices, três perguntas</h2>
+ <p>O Sentinel-2 registra 13 faixas de luz, do azul ao infravermelho de ondas curtas. Cada índice combina duas dessas faixas e resulta num número entre −1 e 1.</p>
+ <div class="idx">
+  <div class="card"><h4>NDVI</h4><div class="f">(NIR − Vermelho) / (NIR + Vermelho) · bandas B08 e B04</div><p>O índice de vegetação mais usado no mundo. Mede o contraste entre a luz vermelha, absorvida pela clorofila, e o infravermelho próximo, refletido pelas folhas. Quanto mais perto de 1, mais vegetação ativa no pixel.</p></div>
+  <div class="card"><h4>NDRE</h4><div class="f">(NIR − Red Edge) / (NIR + Red Edge) · bandas B8A e B05</div><p>Usa a "borda do vermelho" (red edge), faixa sensível ao teor de clorofila. Continua variando em áreas de vegetação densa, onde o NDVI tende a se estabilizar perto do máximo.</p></div>
+  <div class="card"><h4>NDMI</h4><div class="f">(NIR − SWIR) / (NIR + SWIR) · bandas B8A e B11</div><p>Compara o infravermelho próximo com o infravermelho de ondas curtas, que é absorvido pela água das folhas. Indica o teor de umidade na vegetação.</p></div>
+ </div>
+</section>
+
+<section id="s3">
+ <div class="kicker">03 · Como foi feito</div>
+ <h2>Da imagem ao dado</h2>
+ <div class="passos">
+  <div class="passo"><b>Escolher a imagem</b><span>Série de imagens do último mês avaliada no Copernicus Browser. Escolhida a cena mais recente sem nuvem nem sombra sobre a fazenda.</span></div>
+  <div class="passo"><b>Calcular os índices</b><span>NDVI, NDRE e NDMI calculados pixel a pixel a partir das bandas de refletância de superfície (nível L2A, com correção atmosférica).</span></div>
+  <div class="passo"><b>Recortar pela fazenda</b><span>Os pixels cujo centro cai dentro do contorno da propriedade formam a base dos números. O entorno é mantido no mapa como referência.</span></div>
+  <div class="passo"><b>Organizar e conferir</b><span>NDVI agrupado em 5 classes, estatísticas por índice e perfil norte–sul. A posição foi conferida sobre a imagem Esri World Imagery.</span></div>
+ </div>
+</section>
+
+<section id="s4">
+ <div class="kicker">04 · Mapa interativo</div>
+ <h2>Imagem de alta resolução × Sentinel-2</h2>
+ <p>À esquerda, a imagem de alta resolução Esri World Imagery. À direita, a camada escolhida. <strong>Arraste a bolinha branca</strong> para comparar e use o zoom para aproximar. Cada quadradinho colorido é um pixel do satélite, com cerca de 10 × 10 m.</p>
+ <div class="ctrl">
+  <div class="seg" id="seg">
+   <button data-k="ndvi" class="on">NDVI</button><button data-k="classes">Classes NDVI</button><button data-k="ndre">NDRE</button><button data-k="ndmi">NDMI</button><button data-k="desvio">Desvio da mediana</button><button data-k="zonas">Zonas + pontos</button><button data-k="truecolor">Sentinel cor natural</button>
+  </div>
+  <label class="op">Opacidade <input type="range" id="op" min="0.2" max="1" step="0.05" value="0.9"></label>
+ </div>
+ <div class="mapwrap">
+  <div id="mapa"></div>
+  <div class="tag l">Esri World Imagery</div><div class="tag r" id="tagr">Sentinel-2 · NDVI</div>
+ </div>
+ <div class="leg" id="leg"></div>
+</section>
+
+<section id="s5">
+ <div class="kicker">05 · Resultados</div>
+ <h2>Os números da fazenda</h2>
+ <p id="res-txt"></p>
+ <div class="kpis" id="kpis"></div>
+ <h3>NDVI em 5 classes</h3>
+ <table id="tab"><thead><tr><th>Classe</th><th>Faixa de NDVI</th><th class="num">Hectares</th><th class="num">%</th><th></th></tr></thead><tbody></tbody></table>
+ <h3>Uniformidade da área</h3>
+ <p>Quanto os valores variam dentro da fazenda. O <strong>coeficiente de variação (CV)</strong> é o desvio-padrão dividido pela média: quanto menor, mais homogênea a área naquele índice. O mapa "Desvio da mediana" mostra onde o NDVI fica mais de 10% abaixo ou acima do valor mediano da própria fazenda.</p>
+ <div class="kpis" id="unif"></div>
+ <table id="tabdesv"><thead><tr><th>NDVI em relação à mediana da fazenda</th><th class="num">Hectares</th><th class="num">%</th><th></th></tr></thead><tbody></tbody></table>
+ <div class="duo">
+  <div class="chartbox"><h3>Distribuição do NDVI</h3><p>Hectares da fazenda em cada faixa de 0,05 de NDVI.</p><div class="cv"><canvas id="hist"></canvas></div></div>
+  <div class="chartbox"><h3>Perfil norte → sul</h3><p>Média de cada índice em faixas de 50 m ao longo da fazenda.</p><div class="cv"><canvas id="perf"></canvas></div></div>
+ </div>
+</section>
+
+<section id="s6">
+ <div class="kicker">06 · Zonas e amostragem</div>
+ <h2>Zonas de variabilidade e malha de amostragem</h2>
+ <p>Os pixels da fazenda foram agrupados em <strong>3 zonas</strong> com valores parecidos de NDVI, NDRE e NDMI ao mesmo tempo (agrupamento k-means, com suavização para eliminar pixels isolados). As zonas são numeradas dos menores para os maiores índices. Em cada zona foram <strong>propostos pontos de coleta</strong> no miolo da zona, longe das bordas e espaçados entre si, para <strong>avaliação e ajuste pelo agrônomo</strong> no planejamento de amostras de solo, folha ou vistoria.</p>
+ <table id="tabzon"><thead><tr><th>Zona</th><th class="num">Hectares</th><th class="num">%</th><th class="num">NDVI</th><th class="num">NDRE</th><th class="num">NDMI</th></tr></thead><tbody></tbody></table>
+ <h3>Pontos propostos</h3>
+ <table id="tabpts"><thead><tr><th>Ponto</th><th>Zona</th><th class="num">Latitude</th><th class="num">Longitude</th></tr></thead><tbody></tbody></table>
+ <div class="dl">
+  <a class="bt" href="VR_Pontos_Amostragem.kml" download>⬇ KML <small>Google Earth · celular</small></a>
+  <a class="bt" href="VR_Pontos_Amostragem.gpx" download>⬇ GPX <small>GPS de campo</small></a>
+  <a class="bt sec" href="VR_Pontos_Amostragem.csv" download>⬇ CSV <small>planilha</small></a>
+ </div>
+ <p style="font-size:14px;color:var(--mut)">Veja as zonas e os pontos no mapa interativo, opção <strong>Zonas + pontos</strong>. Os valores da tabela são as médias de cada índice dentro da zona.</p>
+</section>
+
+<section id="s7">
+ <div class="kicker">07 · Chuva e ET₀</div>
+ <h2>Chuva e evapotranspiração na fazenda</h2>
+ <p>Chuva diária e <strong>evapotranspiração de referência (ET₀, método FAO-56 Penman-Monteith)</strong> no ponto central da fazenda, nos últimos 90 dias e na previsão dos próximos 7. Os dados são consultados <strong>ao vivo</strong> cada vez que a página é aberta, então este gráfico se atualiza sozinho.</p>
+ <div class="kpis" id="clima-kpi"></div>
+ <div class="chartbox"><h3>Chuva (mm/dia) e ET₀ (mm/dia)</h3><p>Barras: chuva · linha: ET₀ · parte clara/tracejada: previsão.</p><div class="cv" style="height:300px"><canvas id="clima"></canvas></div></div>
+ <div class="clima-st" id="clima-st">Carregando dados de clima…</div>
+</section>
+
+<section id="s8">
+ <div class="kicker">08 · Downloads</div>
+ <h2>Os dados, prontos para o seu software</h2>
+ <p>Tudo o que está nesta página, em formatos abertos, para abrir no SIG, no Google Earth, no GPS ou na planilha.</p>
+ <div class="dl"><a class="bt" id="zip" href="#" download>⬇ Baixar pacote completo <small>.zip</small></a></div>
+ <ul class="lista">
+  <li><strong>GeoTIFF</strong> de NDVI, NDRE e NDMI (valores reais, UTM 24S)</li>
+  <li><strong>GeoTIFF</strong> das classes de NDVI, do desvio da mediana e das zonas</li>
+  <li><strong>Pontos de amostragem</strong> em KML, GPX e CSV</li>
+  <li><strong>Contorno</strong> da fazenda em KML e GeoJSON</li>
+  <li><strong>Tabela por pixel</strong> (CSV): coordenadas, índices, classe e zona de cada pixel</li>
+  <li><strong>Figura-resumo</strong> em PNG e <strong>LEIA-ME</strong> com a descrição dos arquivos</li>
+ </ul>
+</section>
+
+<section id="s9">
+ <div class="kicker">09 · Limites dos dados</div>
+ <h2>O que estes dados mostram e o que não mostram</h2>
+ <div class="aviso">Processamento automatizado com apoio de inteligência artificial. Estes são <strong>dados de sensoriamento remoto</strong>, não um laudo. A leitura agronômica (cultura, manejo, causas das diferenças entre áreas) e a definição final dos pontos de coleta exigem a validação do <strong>Eng. Agrônomo e Pedólogo Diógenes Marcelino Barbosa Santos</strong>, junto com a vistoria de campo.</div>
+ <p>• <strong>Escala:</strong> cada pixel tem cerca de 10 × 10 m (≈ 100 m²). Detalhes menores que isso, como uma planta isolada ou uma falha pequena, não aparecem.<br>
+ • <strong>Bordas:</strong> pixels na divisa misturam o que está dentro e fora da fazenda.<br>
+ • <strong>Uma data:</strong> os números retratam o dia da imagem. A vegetação muda ao longo das semanas.<br>
+ • <strong>Classes e zonas:</strong> as 5 faixas de NDVI seguem limites usuais da literatura, e as zonas são um agrupamento estatístico. Ambas servem para organizar os dados, não são uma avaliação da lavoura.<br>
+ • <strong>Clima:</strong> chuva e ET₀ vêm de modelos meteorológicos em grade (Open-Meteo), não de uma estação na fazenda.</p>
+</section>
+
+<section id="s10">
+ <div class="kicker">10 · Próximos passos</div>
+ <h2>Para onde isto pode ir</h2>
+ <div class="prox">
+  <div class="card"><b>Acompanhamento contínuo</b><span>O Sentinel-2 passa sobre a região a cada ~5 dias. Os mesmos índices podem ser atualizados automaticamente a cada imagem sem nuvem, formando o histórico da fazenda.</span></div>
+  <div class="card"><b>Voo de drone</b><span>Com o voo em grade do drone RGB, o detalhe sai de 10 m para cerca de 2 cm por pixel: ortomosaico, contagem de plantas e falhas, talhões e relevo.</span></div>
+  <div class="card"><b>Índices sob medida</b><span>Além destes três, há mais de 20 índices possíveis com as bandas do Sentinel-2. A escolha segue as perguntas do agrônomo.</span></div>
+  <div class="card fut"><b>Implementação futura · solo exposto</b><span>Numa data seca ou na entressafra, com o solo descoberto, as bandas do infravermelho de ondas curtas (B11 e B12) permitem mapear índices de solo exposto e de argila, úteis para a leitura pedológica da área.</span></div>
+ </div>
+ <p><a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Browser</a> · <a href="https://earthobservatory.nasa.gov/features/MeasuringVegetation" target="_blank" rel="noopener">O que é o NDVI (NASA Earth Observatory)</a> · <a href="https://negraogis.com.br/" target="_blank" rel="noopener">negraogis.com.br</a></p>
+ <div class="cred"><strong>Créditos.</strong> Elaboração, processamento e mapas: <strong>Negr@oGIS</strong>. Imagens: Copernicus Sentinel-2, ESA, processadas pela Negr@oGIS. Imagem de referência: Esri World Imagery (Esri, Maxar, Earthstar Geographics e colaboradores). Chuva e ET₀: Open-Meteo.com (CC BY 4.0). Processamento em ArcGIS Pro (Esri) e Python.</div>
+</section>
+</main>
+<footer><b>Elaboração: Negr@oGIS</b> · <span id="rod"></span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="dados.js"></script>
+<script src="contorno.js"></script>
+<script>
+(function(){
+const D=window.DADOS, C=window.CONTORNO;
+const fmt=(v,d=2)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const dataBR=D.data_imagem.split('-').reverse().join('/');
+const I=D.indices;
+
+/* ficha + cards */
+document.getElementById('ficha').innerHTML=[
+ ['Propriedade',D.fazenda],['Município',D.municipio],['Área',fmt(D.area_ha)+' ha'],
+ ['Imagem',D.satelite],['Data',dataBR],['Pixels na fazenda',D.pixels.toLocaleString('pt-BR')]
+].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+document.getElementById('cards').innerHTML=[
+ ['Propriedade',`${D.fazenda} · ${D.municipio} · ${fmt(D.area_ha)} ha`],
+ ['Imagem',`${D.satelite}, ${dataBR}, sem nuvem sobre a fazenda`],
+ ['Detalhe',`Pixels de ~10 × 10 m · ${D.pixels.toLocaleString('pt-BR')} pixels dentro do contorno`],
+ ['Índices','NDVI (vigor), NDRE (clorofila) e NDMI (umidade)'],
+ ['Referência visual','Imagem de alta resolução Esri World Imagery'],
+ ['Entrega','Mapas, estatísticas e gráficos para a leitura agronômica']
+].map(c=>`<div class="card"><div class="t">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
+document.getElementById('rod').textContent=`Dados: Copernicus Sentinel-2 (ESA), imagem de ${dataBR} · Referência: Esri World Imagery`;
+
+/* mapa */
+const map=L.map('mapa',{zoomControl:false,attributionControl:true,maxZoom:19});
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,attribution:'Esri World Imagery · Sentinel-2 Copernicus/ESA · Negr@oGIS'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.85}).addTo(map);
+L.control.zoom({position:'bottomleft'}).addTo(map);
+const pc=map.createPane('cont');pc.style.zIndex=500;pc.style.pointerEvents='none';
+const pane=map.createPane('dir');pane.style.zIndex=450;pane.classList.add('pix');
+const ov={};
+for(const k in D.camadas){ov[k]=L.imageOverlay(D.camadas[k],D.bounds,{pane:'dir',opacity:.9,interactive:false});}
+let atual='ndvi';ov[atual].addTo(map);
+const pp=map.createPane('pts');pp.style.zIndex=620;
+const corZ=Object.fromEntries(D.zonas.map(z=>[z.id,z.cor]));
+const pts=L.layerGroup((D.pontos||[]).map(p=>L.circleMarker([p.lat,p.lon],{pane:'pts',radius:7,color:'#fff',weight:2.5,fillColor:corZ[p.zona],fillOpacity:1}).bindTooltip(p.id,{permanent:true,direction:'right',offset:[8,0],className:'pt-lbl'}).bindPopup(`<b>${p.id}</b> · Zona ${p.zona}<br>${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}<br><small>proposta para avaliação do agrônomo</small>`)));
+L.geoJSON(C,{pane:'cont',interactive:false,style:{color:'#0f2a45',weight:5,opacity:.45,fill:false}}).addTo(map);
+const cont=L.geoJSON(C,{pane:'cont',interactive:false,style:{color:'#fff',weight:2.2,fill:false,dashArray:'6 4'}}).addTo(map);
+map.fitBounds(cont.getBounds(),{padding:[60,60]});
+
+/* swipe */
+const wrap=document.querySelector('.mapwrap');
+const sw=document.createElement('div');sw.className='swipe';sw.innerHTML='<div class="bar"></div><div class="knob" title="Arraste para comparar">⇔</div>';
+wrap.appendChild(sw);
+let pos=.5;
+function clip(){
+ const s=map.getSize(), nw=map.containerPointToLayerPoint([0,0]), se=map.containerPointToLayerPoint(s);
+ const x=nw.x+s.x*pos;
+ pane.style.clip=`rect(${nw.y}px, ${se.x}px, ${se.y}px, ${x}px)`;
+ sw.style.left=(s.x*pos)+'px';
+}
+map.on('move zoom resize viewreset zoomanim',clip);clip();
+const knob=sw.querySelector('.knob');let drag=false;
+knob.addEventListener('pointerdown',e=>{drag=true;knob.setPointerCapture(e.pointerId);map.dragging.disable();e.preventDefault();});
+knob.addEventListener('pointermove',e=>{if(!drag)return;const r=wrap.getBoundingClientRect();pos=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width));clip();});
+const solta=e=>{if(!drag)return;drag=false;map.dragging.enable();};
+knob.addEventListener('pointerup',solta);knob.addEventListener('pointercancel',solta);
+
+/* legenda */
+const NOME={ndvi:'NDVI',classes:'Classes de NDVI',ndre:'NDRE',ndmi:'NDMI',truecolor:'Sentinel-2 · cor natural',desvio:'Desvio da mediana do NDVI',zonas:'Zonas + pontos'};
+const RAMP={ndvi:['linear-gradient(90deg,#a50026,#f46d43,#fee08b,#d9ef8b,#66bd63,#006837)','0,0','0,9','NDVI: menos vegetação ativa → mais vegetação ativa'],
+ ndre:['linear-gradient(90deg,#a50026,#f46d43,#fee08b,#d9ef8b,#66bd63,#006837)','0,0','0,6','NDRE: menor → maior teor de clorofila'],
+ ndmi:['linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)','−0,3','0,4','NDMI: mais seco → mais úmido']};
+function legenda(){
+ const el=document.getElementById('leg');
+ if(RAMP[atual]){const r=RAMP[atual];el.innerHTML=`<span>${r[1]}</span><span class="ramp" style="background:${r[0]}"></span><span>${r[2]}</span><span>· ${r[3]}</span>`;}
+ else if(atual==='desvio'){el.innerHTML=D.desvio.tabela.map(c=>`<span class="chip"><i style="background:${c.cor};border:1px solid #ccc"></i>${c.nome}</span>`).join('')+`<span>· mediana do NDVI na fazenda: ${fmt(D.desvio.mediana_ndvi)}</span>`;}
+ else if(atual==='zonas'){el.innerHTML=D.zonas.map(c=>`<span class="chip"><i style="background:${c.cor}"></i>${c.nome}</span>`).join('')+'<span>· ● pontos de coleta propostos</span>';}
+ else if(atual==='classes'){el.innerHTML=D.classes.map(c=>`<span class="chip"><i style="background:${c.cor}"></i>${c.nome}</span>`).join('')+'<span>· só dentro da fazenda</span>';}
+ else el.innerHTML='<span>Composição em cor natural do Sentinel-2 (bandas B04, B03, B02), na mesma data dos índices.</span>';
+ document.getElementById('tagr').textContent='Sentinel-2 · '+NOME[atual];
+}
+legenda();
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#seg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+ map.removeLayer(ov[atual]);atual=b.dataset.k;ov[atual].setOpacity(+document.getElementById('op').value).addTo(map);if(atual==='zonas'){pts.addTo(map);}else{map.removeLayer(pts);}legenda();});
+document.getElementById('op').oninput=e=>ov[atual].setOpacity(+e.target.value);
+
+/* resultados */
+const n=I.ndvi;
+document.getElementById('res-txt').innerHTML=`Números calculados com os <strong>${D.pixels.toLocaleString('pt-BR')} pixels</strong> do Sentinel-2 que caem dentro do contorno da fazenda (${fmt(D.area_ha)} ha), na imagem de ${dataBR}. Para comparação, o valor do entorno vem dos pixels fora da fazenda no recorte do mapa.`;
+const kp=[['Área analisada',fmt(D.area_ha),'ha',`${D.pixels.toLocaleString('pt-BR')} pixels de ~10 m`],
+ ['NDVI · mediana',fmt(n.mediana),'',`Metade da área entre ${fmt(n.p25)} e ${fmt(n.p75)} · entorno: ${fmt(n.entorno_mediana)}`],
+ ['NDRE · mediana',fmt(I.ndre.mediana),'',`Metade da área entre ${fmt(I.ndre.p25)} e ${fmt(I.ndre.p75)} · entorno: ${fmt(I.ndre.entorno_mediana)}`],
+ ['NDMI · mediana',fmt(I.ndmi.mediana),'',`Metade da área entre ${fmt(I.ndmi.p25)} e ${fmt(I.ndmi.p75)} · entorno: ${fmt(I.ndmi.entorno_mediana)}`]];
+document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}<small style="font-size:15px"> ${k[2]}</small></div><div class="s">${k[3]}</div></div>`).join('');
+const mx=Math.max(...D.classes.map(c=>c.pct));
+document.querySelector('#tab tbody').innerHTML=D.classes.map(c=>`<tr><td><span class="chip"><i style="background:${c.cor}"></i>${c.nome}</span></td><td>${c.faixa}</td><td class="num">${fmt(c.ha)}</td><td class="num">${fmt(c.pct,1)}</td><td><div class="barra"><i style="width:${100*c.pct/mx}%;background:${c.cor}"></i></div></td></tr>`).join('');
+
+const U=D.uniformidade;
+document.getElementById('unif').innerHTML=[['CV do NDVI',fmt(U.ndvi.cv_pct,1)+'%',`${fmt(U.ndvi.pct_faixa10,1)}% da área a ±10% da mediana`],
+ ['CV do NDMI',fmt(U.ndmi.cv_pct,1)+'%',`${fmt(U.ndmi.pct_faixa10,1)}% da área a ±10% da mediana`]]
+ .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+const mxd=Math.max(...D.desvio.tabela.map(c=>c.pct));
+document.querySelector('#tabdesv tbody').innerHTML=D.desvio.tabela.map(c=>`<tr><td><span class="chip"><i style="background:${c.cor};border:1px solid #ccc"></i>${c.nome}</span></td><td class="num">${fmt(c.ha)}</td><td class="num">${fmt(c.pct,1)}</td><td><div class="barra"><i style="width:${100*c.pct/mxd}%;background:${c.cor};border:1px solid #ccc"></i></div></td></tr>`).join('');
+document.querySelector('#tabzon tbody').innerHTML=D.zonas.map(z=>`<tr><td><span class="chip"><i style="background:${z.cor}"></i>${z.nome}</span></td><td class="num">${fmt(z.ha)}</td><td class="num">${fmt(z.pct,1)}</td><td class="num">${fmt(z.ndvi)}</td><td class="num">${fmt(z.ndre)}</td><td class="num">${fmt(z.ndmi)}</td></tr>`).join('');
+document.querySelector('#tabpts tbody').innerHTML=D.pontos.map(p=>`<tr><td><b>${p.id}</b></td><td>${p.zona}</td><td class="num">${fmt(p.lat,6)}</td><td class="num">${fmt(p.lon,6)}</td></tr>`).join('');
+document.getElementById('zip').href=D.pacote;
+
+Chart.defaults.font.family='"IBM Plex Sans",system-ui,sans-serif';Chart.defaults.color='#5d6b7a';
+const corNdvi=v=>v<.2?'#a50026':v<.4?'#f46d43':v<.6?'#fee08b':v<.8?'#66bd63':'#1a7837';
+const H=D.histograma;
+new Chart(document.getElementById('hist'),{type:'bar',data:{labels:H.bins.map(b=>fmt(b)),datasets:[{data:H.ha,backgroundColor:H.bins.map(b=>corNdvi(b+.025)),borderRadius:2}]},
+ options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{title:t=>`NDVI ${t[0].label} a ${fmt(+t[0].label.replace(',','.')+.05)}`,label:t=>`${fmt(t.raw)} ha`}}},
+ scales:{x:{title:{display:true,text:'NDVI'},grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:10}},y:{title:{display:true,text:'hectares'},grid:{color:'#eef1f4'}}}}});
+const P=D.perfil;
+new Chart(document.getElementById('perf'),{type:'line',data:{labels:P.dist_m.map(d=>d+' m'),datasets:[
+ {label:'NDVI',data:P.ndvi,borderColor:'#1a7837',backgroundColor:'#1a7837',tension:.3,pointRadius:2},
+ {label:'NDRE',data:P.ndre,borderColor:'#2bbfa4',backgroundColor:'#2bbfa4',tension:.3,pointRadius:2},
+ {label:'NDMI',data:P.ndmi,borderColor:'#e8732c',backgroundColor:'#e8732c',tension:.3,pointRadius:2}]},
+ options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{label:t=>`${t.dataset.label}: ${fmt(t.raw)}`}}},
+ scales:{x:{title:{display:true,text:'distância a partir do extremo norte'},grid:{display:false},ticks:{maxTicksLimit:8,maxRotation:0}},y:{grid:{color:'#eef1f4'}}}}});
+
+/* clima ao vivo (Open-Meteo) */
+(function(){
+ const [la,lo]=D.centro, st=document.getElementById('clima-st');
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=precipitation_sum,et0_fao_evapotranspiration&past_days=92&forecast_days=7&timezone=America%2FBahia`;
+ fetch(url).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>{
+  const d=j.daily, hoje=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Bahia'});
+  const iH=d.time.findIndex(t=>t>hoje), nPas=iH<0?d.time.length:iH;
+  const P=d.precipitation_sum.map(v=>v??0), E=d.et0_fao_evapotranspiration.map(v=>v??0);
+  const soma=(a,i0,i1)=>a.slice(Math.max(0,i0),i1).reduce((s,v)=>s+v,0);
+  const c30=soma(P,nPas-30,nPas), c90=soma(P,nPas-90,nPas), e30=soma(E,nPas-30,nPas), prev=soma(P,nPas,P.length);
+  document.getElementById('clima-kpi').innerHTML=[
+   ['Chuva · últimos 30 dias',fmt(c30,0)+' mm',`90 dias: ${fmt(c90,0)} mm`],
+   ['ET₀ · últimos 30 dias',fmt(e30,0)+' mm',`média de ${fmt(e30/30,1)} mm/dia`],
+   ['Chuva − ET₀ · 30 dias',fmt(c30-e30,0)+' mm','balanço simples, sem coeficiente de cultura'],
+   ['Chuva prevista · 7 dias',fmt(prev,0)+' mm','previsão do modelo meteorológico']
+  ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n" style="font-size:26px">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  const lab=d.time.map(t=>t.slice(8,10)+'/'+t.slice(5,7));
+  new Chart(document.getElementById('clima'),{data:{labels:lab,datasets:[
+   {type:'bar',label:'Chuva (mm)',data:P,backgroundColor:P.map((v,i)=>i<nPas?'#3b82c4':'#a9c9e8'),order:2},
+   {type:'line',label:'ET₀ (mm)',data:E,borderColor:'#e8732c',backgroundColor:'#e8732c',pointRadius:0,borderWidth:2,tension:.3,order:1,
+    segment:{borderDash:c=>c.p0DataIndex>=nPas-1?[5,4]:undefined}}]},
+   options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12}},tooltip:{callbacks:{title:t=>t[0].label+(t[0].dataIndex>=nPas?' · previsão':''),label:t=>`${t.dataset.label}: ${fmt(t.raw,1)}`}}},
+    scales:{x:{grid:{display:false},ticks:{maxTicksLimit:10,maxRotation:0}},y:{title:{display:true,text:'mm/dia'},grid:{color:'#eef1f4'},beginAtZero:true}}}});
+  st.textContent=`Fonte: Open-Meteo.com (modelos meteorológicos, CC BY 4.0) · ponto ${fmt(la,4)}, ${fmt(lo,4)} · consultado em ${new Date().toLocaleString('pt-BR')}.`;
+ }).catch(e=>{st.textContent='Não foi possível carregar os dados de clima agora (sem conexão com o Open-Meteo). Recarregue a página mais tarde.';});
+})();
+
+/* nav ativo */
+const secs=[...document.querySelectorAll('section')],links=[...document.querySelectorAll('nav a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const a=links.find(a=>a.classList.contains('on'));a&&a.scrollIntoView({block:'nearest',inline:'nearest'});}}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>io.observe(s));
+})();
+</script>
+</body>
+</html>

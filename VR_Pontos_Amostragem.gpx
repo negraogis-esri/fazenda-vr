@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="Negr@oGIS" xmlns="http://www.topografix.com/GPX/1/1">
-<wpt lat="-11.5974837" lon="-40.0732125"><name>Z1-1</name><desc>Zona 1</desc></wpt>
-<wpt lat="-11.6034067" lon="-40.0726960"><name>Z1-2</name><desc>Zona 1</desc></wpt>
+<wpt lat="-11.5974840" lon="-40.0731226"><name>Z1-1</name><desc>Zona 1</desc></wpt>
+<wpt lat="-11.6034951" lon="-40.0726963"><name>Z1-2</name><desc>Zona 1</desc></wpt>
 <wpt lat="-11.6012851" lon="-40.0728676"><name>Z2-1</name><desc>Zona 2</desc></wpt>
-<wpt lat="-11.5980113" lon="-40.0739334"><name>Z2-2</name><desc>Zona 2</desc></wpt>
-<wpt lat="-11.6027874" lon="-40.0728733"><name>Z2-3</name><desc>Zona 2</desc></wpt>
+<wpt lat="-11.5980996" lon="-40.0739337"><name>Z2-2</name><desc>Zona 2</desc></wpt>
+<wpt lat="-11.5998681" lon="-40.0736709"><name>Z2-3</name><desc>Zona 2</desc></wpt>
 <wpt lat="-11.5994289" lon="-40.0729503"><name>Z3-1</name><desc>Zona 3</desc></wpt>
 <wpt lat="-11.6016362" lon="-40.0734980"><name>Z3-2</name><desc>Zona 3</desc></wpt>
 </gpx>

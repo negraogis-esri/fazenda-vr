@@ -138,12 +138,16 @@ footer b{color:#fff;font-weight:500}
 
 <section id="s2">
  <div class="kicker">02 · O que o satélite mede</div>
- <h2>Três índices, três perguntas</h2>
- <p>O Sentinel-2 registra 13 faixas de luz, do azul ao infravermelho de ondas curtas. Cada índice combina duas dessas faixas e resulta num número entre −1 e 1.</p>
+ <h2>Os índices e o que cada um mede</h2>
+ <p>O Sentinel-2 registra 13 faixas de luz, do azul ao infravermelho de ondas curtas. Cada índice combina duas ou três dessas faixas. Eles se complementam: vigor, clorofila, água na planta, água livre e demanda de água da cultura.</p>
  <div class="idx">
   <div class="card"><h4>NDVI</h4><div class="f">(NIR − Vermelho) / (NIR + Vermelho) · bandas B08 e B04</div><p>O índice de vegetação mais usado no mundo. Mede o contraste entre a luz vermelha, absorvida pela clorofila, e o infravermelho próximo, refletido pelas folhas. Quanto mais perto de 1, mais vegetação ativa no pixel.</p></div>
   <div class="card"><h4>NDRE</h4><div class="f">(NIR − Red Edge) / (NIR + Red Edge) · bandas B8A e B05</div><p>Usa a "borda do vermelho" (red edge), faixa sensível ao teor de clorofila. Continua variando em áreas de vegetação densa, onde o NDVI tende a se estabilizar perto do máximo.</p></div>
-  <div class="card"><h4>NDMI</h4><div class="f">(NIR − SWIR) / (NIR + SWIR) · bandas B8A e B11</div><p>Compara o infravermelho próximo com o infravermelho de ondas curtas, que é absorvido pela água das folhas. Indica o teor de umidade na vegetação.</p></div>
+  <div class="card"><h4>NDMI</h4><div class="f">(NIR − SWIR) / (NIR + SWIR) · bandas B08 e B11</div><p>Compara o infravermelho próximo com o infravermelho de ondas curtas, que é absorvido pela água das folhas. Indica o teor de umidade na vegetação.</p></div>
+  <div class="card"><h4>MSI</h4><div class="f">SWIR / NIR · bandas B11 e B08</div><p>Índice de estresse hídrico. É a razão entre o infravermelho de ondas curtas e o próximo: quanto <strong>maior</strong>, menos água na folha.</p></div>
+  <div class="card"><h4>NMDI</h4><div class="f">(NIR − (SWIR1 − SWIR2)) / (NIR + (SWIR1 − SWIR2)) · B08, B11, B12</div><p>Usa as duas faixas de ondas curtas para captar a umidade da vegetação e do solo. Em área vegetada, quanto maior, mais úmido.</p></div>
+  <div class="card"><h4>NDWI e MNDWI</h4><div class="f">(Verde − NIR) e (Verde − SWIR) normalizados · B03, B08, B11</div><p>Detectam água livre: açudes, canais, poças e alagamento. Valores positivos indicam água. Na fazenda, nesta data, nenhum pixel deu positivo.</p></div>
+  <div class="card"><h4>Kc e ETc</h4><div class="f">Kc = 1,457·NDVI − 0,1725 · ETc = Kc × ET₀</div><p>Estimativa da demanda de água da cultura: o coeficiente de cultura (Kc) sai do NDVI (Kamble et al., 2013, equação genérica) e multiplica a ET₀ do clima. A equação pode ser trocada pela que o agrônomo indicar.</p></div>
  </div>
 </section>
 
@@ -152,7 +156,7 @@ footer b{color:#fff;font-weight:500}
  <h2>Da imagem ao dado</h2>
  <div class="passos">
   <div class="passo"><b>Escolher a imagem</b><span>Série de imagens do último mês avaliada no Copernicus Browser. Escolhida a cena mais recente sem nuvem nem sombra sobre a fazenda.</span></div>
-  <div class="passo"><b>Calcular os índices</b><span>NDVI, NDRE e NDMI calculados pixel a pixel a partir das bandas de refletância de superfície (nível L2A, com correção atmosférica).</span></div>
+  <div class="passo"><b>Calcular os índices</b><span>NDVI, NDRE, NDMI, MSI, NMDI, NDWI e MNDWI calculados pixel a pixel a partir das bandas de refletância de superfície (nível L2A, com correção atmosférica). Kc e ETc a partir do NDVI e da ET₀ dos 11 dias anteriores à imagem.</span></div>
   <div class="passo"><b>Recortar pela fazenda</b><span>Os pixels cujo centro cai dentro do contorno da propriedade formam a base dos números. O entorno é mantido no mapa como referência.</span></div>
   <div class="passo"><b>Organizar e conferir</b><span>NDVI agrupado em 5 classes, estatísticas por índice e perfil norte–sul. A posição foi conferida sobre a imagem Esri World Imagery.</span></div>
  </div>
@@ -164,7 +168,7 @@ footer b{color:#fff;font-weight:500}
  <p>À esquerda, a imagem de alta resolução Esri World Imagery. À direita, a camada escolhida. <strong>Arraste a bolinha branca</strong> para comparar e use o zoom para aproximar. Cada quadradinho colorido é um pixel do satélite, com cerca de 10 × 10 m.</p>
  <div class="ctrl">
   <div class="seg" id="seg">
-   <button data-k="ndvi" class="on">NDVI</button><button data-k="classes">Classes NDVI</button><button data-k="ndre">NDRE</button><button data-k="ndmi">NDMI</button><button data-k="desvio">Desvio da mediana</button><button data-k="zonas">Zonas + pontos</button><button data-k="truecolor">Sentinel cor natural</button>
+   <button data-k="ndvi" class="on">NDVI</button><button data-k="classes">Classes NDVI</button><button data-k="ndre">NDRE</button><button data-k="ndmi">NDMI</button><button data-k="msi">MSI</button><button data-k="nmdi">NMDI</button><button data-k="mndwi">MNDWI</button><button data-k="etc">ETc</button><button data-k="desvio">Desvio da mediana</button><button data-k="zonas">Zonas + pontos</button><button data-k="truecolor">Sentinel cor natural</button>
   </div>
   <label class="op">Opacidade <input type="range" id="op" min="0.2" max="1" step="0.05" value="0.9"></label>
  </div>
@@ -196,7 +200,7 @@ footer b{color:#fff;font-weight:500}
  <div class="kicker">06 · Zonas e amostragem</div>
  <h2>Zonas de variabilidade e malha de amostragem</h2>
  <p>Os pixels da fazenda foram agrupados em <strong>3 zonas</strong> com valores parecidos de NDVI, NDRE e NDMI ao mesmo tempo (agrupamento k-means, com suavização para eliminar pixels isolados). As zonas são numeradas dos menores para os maiores índices. Em cada zona foram <strong>propostos pontos de coleta</strong> no miolo da zona, longe das bordas e espaçados entre si, para <strong>avaliação e ajuste pelo agrônomo</strong> no planejamento de amostras de solo, folha ou vistoria.</p>
- <table id="tabzon"><thead><tr><th>Zona</th><th class="num">Hectares</th><th class="num">%</th><th class="num">NDVI</th><th class="num">NDRE</th><th class="num">NDMI</th></tr></thead><tbody></tbody></table>
+ <table id="tabzon"><thead><tr><th>Zona</th><th class="num">Hectares</th><th class="num">%</th><th class="num">NDVI</th><th class="num">NDRE</th><th class="num">NDMI</th><th class="num">MSI</th><th class="num">ETc mm/dia</th></tr></thead><tbody></tbody></table>
  <h3>Pontos propostos</h3>
  <table id="tabpts"><thead><tr><th>Ponto</th><th>Zona</th><th class="num">Latitude</th><th class="num">Longitude</th></tr></thead><tbody></tbody></table>
  <div class="dl">
@@ -214,6 +218,8 @@ footer b{color:#fff;font-weight:500}
  <div class="kpis" id="clima-kpi"></div>
  <div class="chartbox"><h3>Chuva (mm/dia) e ET₀ (mm/dia)</h3><p>Barras: chuva · linha: ET₀ · parte clara/tracejada: previsão.</p><div class="cv" style="height:300px"><canvas id="clima"></canvas></div></div>
  <div class="clima-st" id="clima-st">Carregando dados de clima…</div>
+ <h3>Demanda da cultura na data da imagem (ETc)</h3>
+ <p id="etc-txt"></p>
 </section>
 
 <section id="s8">
@@ -222,7 +228,7 @@ footer b{color:#fff;font-weight:500}
  <p>Tudo o que está nesta página, em formatos abertos, para abrir no SIG, no Google Earth, no GPS ou na planilha.</p>
  <div class="dl"><a class="bt" id="zip" href="#" download>⬇ Baixar pacote completo <small>.zip</small></a></div>
  <ul class="lista">
-  <li><strong>GeoTIFF</strong> de NDVI, NDRE e NDMI (valores reais, UTM 24S)</li>
+  <li><strong>GeoTIFF</strong> de NDVI, NDRE, NDMI, MSI, NMDI, NDWI, MNDWI, Kc e ETc (valores reais, UTM 24S)</li>
   <li><strong>GeoTIFF</strong> das classes de NDVI, do desvio da mediana e das zonas</li>
   <li><strong>Pontos de amostragem</strong> em KML, GPX e CSV</li>
   <li><strong>Contorno</strong> da fazenda em KML e GeoJSON</li>
@@ -248,7 +254,7 @@ footer b{color:#fff;font-weight:500}
  <div class="prox">
   <div class="card"><b>Acompanhamento contínuo</b><span>O Sentinel-2 passa sobre a região a cada ~5 dias. Os mesmos índices podem ser atualizados automaticamente a cada imagem sem nuvem, formando o histórico da fazenda.</span></div>
   <div class="card"><b>Voo de drone</b><span>Com o voo em grade do drone RGB, o detalhe sai de 10 m para cerca de 2 cm por pixel: ortomosaico, contagem de plantas e falhas, talhões e relevo.</span></div>
-  <div class="card"><b>Índices sob medida</b><span>Além destes três, há mais de 20 índices possíveis com as bandas do Sentinel-2. A escolha segue as perguntas do agrônomo.</span></div>
+  <div class="card"><b>Índices sob medida</b><span>Além destes, há mais de 20 índices possíveis com as bandas do Sentinel-2. A escolha segue as perguntas do agrônomo.</span></div>
   <div class="card fut"><b>Implementação futura · solo exposto</b><span>Numa data seca ou na entressafra, com o solo descoberto, as bandas do infravermelho de ondas curtas (B11 e B12) permitem mapear índices de solo exposto e de argila, úteis para a leitura pedológica da área.</span></div>
  </div>
  <p><a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener">Copernicus Browser</a> · <a href="https://earthobservatory.nasa.gov/features/MeasuringVegetation" target="_blank" rel="noopener">O que é o NDVI (NASA Earth Observatory)</a> · <a href="https://negraogis.com.br/" target="_blank" rel="noopener">negraogis.com.br</a></p>
@@ -277,7 +283,7 @@ document.getElementById('cards').innerHTML=[
  ['Propriedade',`${D.fazenda} · ${D.municipio} · ${fmt(D.area_ha)} ha`],
  ['Imagem',`${D.satelite}, ${dataBR}, sem nuvem sobre a fazenda`],
  ['Detalhe',`Pixels de ~10 × 10 m · ${D.pixels.toLocaleString('pt-BR')} pixels dentro do contorno`],
- ['Índices','NDVI (vigor), NDRE (clorofila) e NDMI (umidade)'],
+ ['Índices','NDVI e NDRE (vigor e clorofila), NDMI, MSI e NMDI (água), NDWI e MNDWI (água livre), Kc e ETc (demanda)'],
  ['Referência visual','Imagem de alta resolução Esri World Imagery'],
  ['Entrega','Mapas, estatísticas e gráficos para a leitura agronômica']
 ].map(c=>`<div class="card"><div class="t">${c[0]}</div><div class="v">${c[1]}</div></div>`).join('');
@@ -319,10 +325,14 @@ const solta=e=>{if(!drag)return;drag=false;map.dragging.enable();};
 knob.addEventListener('pointerup',solta);knob.addEventListener('pointercancel',solta);
 
 /* legenda */
-const NOME={ndvi:'NDVI',classes:'Classes de NDVI',ndre:'NDRE',ndmi:'NDMI',truecolor:'Sentinel-2 · cor natural',desvio:'Desvio da mediana do NDVI',zonas:'Zonas + pontos'};
+const NOME={ndvi:'NDVI',classes:'Classes de NDVI',ndre:'NDRE',ndmi:'NDMI',msi:'MSI',nmdi:'NMDI',mndwi:'MNDWI',etc:'ETc',truecolor:'Sentinel-2 · cor natural',desvio:'Desvio da mediana do NDVI',zonas:'Zonas + pontos'};
 const RAMP={ndvi:['linear-gradient(90deg,#a50026,#f46d43,#fee08b,#d9ef8b,#66bd63,#006837)','0,0','0,9','NDVI: menos vegetação ativa → mais vegetação ativa'],
  ndre:['linear-gradient(90deg,#a50026,#f46d43,#fee08b,#d9ef8b,#66bd63,#006837)','0,0','0,6','NDRE: menor → maior teor de clorofila'],
- ndmi:['linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)','−0,3','0,4','NDMI: mais seco → mais úmido']};
+ ndmi:['linear-gradient(90deg,#8c510a,#d8b365,#f6e8c3,#c7eae5,#5ab4ac,#01665e)','−0,3','0,4','NDMI: mais seco → mais úmido'],
+ msi:['linear-gradient(90deg,#01665e,#5ab4ac,#c7eae5,#f6e8c3,#d8b365,#8c510a)','0,4','1,6','MSI: mais água na folha → mais estresse hídrico'],
+ nmdi:['linear-gradient(90deg,#ffffcc,#a1dab4,#41b6c4,#2c7fb8,#253494)','0,35','0,65','NMDI: menos → mais umidade'],
+ mndwi:['linear-gradient(90deg,#b2182b,#ef8a62,#fddbc7,#d1e5f0,#67a9cf,#2166ac)','−0,7','0,3','MNDWI: positivo = água livre'],
+ etc:['linear-gradient(90deg,#ffffb2,#fecc5c,#fd8d3c,#f03b20,#bd0026)','2','7','ETc em mm/dia (Kc pelo NDVI × ET₀ médio de 20 a 30/11)']};
 function legenda(){
  const el=document.getElementById('leg');
  if(RAMP[atual]){const r=RAMP[atual];el.innerHTML=`<span>${r[1]}</span><span class="ramp" style="background:${r[0]}"></span><span>${r[2]}</span><span>· ${r[3]}</span>`;}
@@ -344,20 +354,25 @@ document.getElementById('res-txt').innerHTML=`Números calculados com os <strong
 const kp=[['Área analisada',fmt(D.area_ha),'ha',`${D.pixels.toLocaleString('pt-BR')} pixels de ~10 m`],
  ['NDVI · mediana',fmt(n.mediana),'',`Metade da área entre ${fmt(n.p25)} e ${fmt(n.p75)} · entorno: ${fmt(n.entorno_mediana)}`],
  ['NDRE · mediana',fmt(I.ndre.mediana),'',`Metade da área entre ${fmt(I.ndre.p25)} e ${fmt(I.ndre.p75)} · entorno: ${fmt(I.ndre.entorno_mediana)}`],
- ['NDMI · mediana',fmt(I.ndmi.mediana),'',`Metade da área entre ${fmt(I.ndmi.p25)} e ${fmt(I.ndmi.p75)} · entorno: ${fmt(I.ndmi.entorno_mediana)}`]];
+ ['NDMI · mediana',fmt(I.ndmi.mediana),'',`Metade da área entre ${fmt(I.ndmi.p25)} e ${fmt(I.ndmi.p75)} · entorno: ${fmt(I.ndmi.entorno_mediana)}`],
+ ['MSI · mediana',fmt(I.msi.mediana),'',`Maior = mais seco · metade da área entre ${fmt(I.msi.p25)} e ${fmt(I.msi.p75)} · entorno: ${fmt(I.msi.entorno_mediana)}`],
+ ['NMDI · mediana',fmt(I.nmdi.mediana),'',`Metade da área entre ${fmt(I.nmdi.p25)} e ${fmt(I.nmdi.p75)} · entorno: ${fmt(I.nmdi.entorno_mediana)}`],
+ ['ETc · mediana',fmt(I.etc.mediana,1),'mm/dia',`Kc mediano ${fmt(I.kc.mediana)} × ET₀ de ${fmt(D.etc.et0_media,1)} mm/dia · ${fmt(D.etc.etc_periodo_mediana,0)} mm em ${D.etc.periodo}`]];
 document.getElementById('kpis').innerHTML=kp.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}<small style="font-size:15px"> ${k[2]}</small></div><div class="s">${k[3]}</div></div>`).join('');
 const mx=Math.max(...D.classes.map(c=>c.pct));
 document.querySelector('#tab tbody').innerHTML=D.classes.map(c=>`<tr><td><span class="chip"><i style="background:${c.cor}"></i>${c.nome}</span></td><td>${c.faixa}</td><td class="num">${fmt(c.ha)}</td><td class="num">${fmt(c.pct,1)}</td><td><div class="barra"><i style="width:${100*c.pct/mx}%;background:${c.cor}"></i></div></td></tr>`).join('');
 
 const U=D.uniformidade;
 document.getElementById('unif').innerHTML=[['CV do NDVI',fmt(U.ndvi.cv_pct,1)+'%',`${fmt(U.ndvi.pct_faixa10,1)}% da área a ±10% da mediana`],
- ['CV do NDMI',fmt(U.ndmi.cv_pct,1)+'%',`${fmt(U.ndmi.pct_faixa10,1)}% da área a ±10% da mediana`]]
+ ['CV do NDMI',fmt(U.ndmi.cv_pct,1)+'%',`${fmt(U.ndmi.pct_faixa10,1)}% da área a ±10% da mediana`],
+ ['CV do MSI',fmt(U.msi.cv_pct,1)+'%',`${fmt(U.msi.pct_faixa10,1)}% da área a ±10% da mediana`]]
  .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
 const mxd=Math.max(...D.desvio.tabela.map(c=>c.pct));
 document.querySelector('#tabdesv tbody').innerHTML=D.desvio.tabela.map(c=>`<tr><td><span class="chip"><i style="background:${c.cor};border:1px solid #ccc"></i>${c.nome}</span></td><td class="num">${fmt(c.ha)}</td><td class="num">${fmt(c.pct,1)}</td><td><div class="barra"><i style="width:${100*c.pct/mxd}%;background:${c.cor};border:1px solid #ccc"></i></div></td></tr>`).join('');
-document.querySelector('#tabzon tbody').innerHTML=D.zonas.map(z=>`<tr><td><span class="chip"><i style="background:${z.cor}"></i>${z.nome}</span></td><td class="num">${fmt(z.ha)}</td><td class="num">${fmt(z.pct,1)}</td><td class="num">${fmt(z.ndvi)}</td><td class="num">${fmt(z.ndre)}</td><td class="num">${fmt(z.ndmi)}</td></tr>`).join('');
+document.querySelector('#tabzon tbody').innerHTML=D.zonas.map(z=>`<tr><td><span class="chip"><i style="background:${z.cor}"></i>${z.nome}</span></td><td class="num">${fmt(z.ha)}</td><td class="num">${fmt(z.pct,1)}</td><td class="num">${fmt(z.ndvi)}</td><td class="num">${fmt(z.ndre)}</td><td class="num">${fmt(z.ndmi)}</td><td class="num">${fmt(z.msi)}</td><td class="num">${fmt(z.etc,1)}</td></tr>`).join('');
 document.querySelector('#tabpts tbody').innerHTML=D.pontos.map(p=>`<tr><td><b>${p.id}</b></td><td>${p.zona}</td><td class="num">${fmt(p.lat,6)}</td><td class="num">${fmt(p.lon,6)}</td></tr>`).join('');
 document.getElementById('zip').href=D.pacote;
+document.getElementById('etc-txt').innerHTML=`Com o NDVI de cada pixel, o coeficiente de cultura foi estimado por <strong>${D.etc.kc_formula}</strong>, equação genérica que pode ser trocada pela que o agrônomo indicar para a cultura. Multiplicado pela ET₀ média de <strong>${fmt(D.etc.et0_media,1)} mm/dia</strong> (${D.etc.periodo}, soma de ${fmt(D.etc.et0_soma,1)} mm), dá uma <strong>ETc mediana de ${fmt(I.etc.mediana,1)} mm/dia</strong> na fazenda, cerca de <strong>${fmt(D.etc.etc_periodo_mediana,0)} mm</strong> no período. No mapa, opção <strong>ETc</strong>. Os valores de ET₀ deste parágrafo são fixos, da data da imagem; o gráfico acima é que se atualiza ao vivo.`;
 
 Chart.defaults.font.family='"IBM Plex Sans",system-ui,sans-serif';Chart.defaults.color='#5d6b7a';
 const corNdvi=v=>v<.2?'#a50026':v<.4?'#f46d43':v<.6?'#fee08b':v<.8?'#66bd63':'#1a7837';
